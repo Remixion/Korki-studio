@@ -47,7 +47,7 @@ i dodaj w *Settings → Secrets and variables → Actions* trzy sekrety:
 ### Android — co działa inaczej
 
 * Układ mobilny: jeden panel na ekranie i dolny pasek nawigacji (Dokument, Arkusz, Wykres, Symulacja, Mapa, Narzędzia).
-* Projekty i eksporty zapisują się w `Dokumenty/PracaInzynierska` w pamięci telefonu (gdy system nie pozwala — w prywatnym folderze aplikacji).
+* Eksport (PDF, .doc, CSV) otwiera systemowe okno „Zapisz jako” — wybierasz folder (np. Pobrane, Dysk Google). Projekty zapisują się w `Documents` lub `Download/PracaInzynierska`; gdy system na to nie pozwala, aplikacja proponuje zapis kopii w wybranym miejscu.
 * **SUMO nie działa na telefonie** (to program desktopowy). Symulator IDM i CTM działają, bo liczy je wbudowany rdzeń Rust.
 * Druk/PDF zależy od WebView — na telefonie wygodniej wyeksportować `.doc` i otworzyć go w Wordzie lub Dokumentach Google.
 

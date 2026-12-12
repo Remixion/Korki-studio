@@ -7,6 +7,18 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
 const App = {
   modules: {},          // każdy moduł: { serialize(): obj, load(obj) }
   isTauri: !!(window.__TAURI__ && window.__TAURI__.core),
+  isAndroid: /Android/i.test(navigator.userAgent),
+
+  /** Android: systemowe okno „Zapisz jako” (wybór folderu, np. Pobrane, Dysk Google). */
+  async saveAs(filename, data) {
+    const T = window.__TAURI__;
+    if (!T || !T.dialog || !T.fs) return null;
+    const ext = filename.split('.').pop();
+    const path = await T.dialog.save({ defaultPath: filename, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (!path) return 'anulowano';
+    if (typeof data === 'string') await T.fs.writeTextFile(path, data); else await T.fs.writeFile(path, data);
+    return path;
+  },
 
   async invoke(cmd, args = {}) {
     if (!this.isTauri) throw new Error('Funkcja dostępna w aplikacji desktopowej');
@@ -26,6 +38,10 @@ const App = {
 
   /** Zapis pliku: w aplikacji do ~/Dokumenty/PracaInzynierska/eksport, w przeglądarce jako pobranie. */
   async exportFile(filename, contents, mime = 'text/plain') {
+    if (this.isTauri && this.isAndroid) {
+      try { const p = await this.saveAs(filename, contents); if (p) { if (p !== 'anulowano') this.toast('Zapisano: ' + decodeURIComponent(p).split('/').pop(), 4000); return p; } }
+      catch (e) { console.error(e); this.toast('Okno zapisu niedostępne, zapisuję w folderze aplikacji…'); }
+    }
     if (this.isTauri) {
       try {
         const p = await this.invoke('export_file', { filename, contents });
@@ -41,6 +57,10 @@ const App = {
 
   /** Zapis pliku binarnego (np. PDF). */
   async exportBinary(filename, bytes, mime) {
+    if (this.isTauri && this.isAndroid) {
+      try { const p = await this.saveAs(filename, bytes); if (p) { if (p !== 'anulowano') this.toast('Zapisano: ' + decodeURIComponent(p).split('/').pop(), 4000); return p; } }
+      catch (e) { console.error(e); this.toast('Okno zapisu niedostępne, zapisuję w folderze aplikacji…'); }
+    }
     if (this.isTauri) {
       let b64 = ''; const CH = 0x8000;
       for (let i = 0; i < bytes.length; i += CH) b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
@@ -73,7 +93,14 @@ const App = {
     const json = JSON.stringify(this.serialize());
     this.autosave();
     if (this.isTauri) {
-      try { const p = await this.invoke('save_project', { name, data: json }); this.toast('Projekt zapisany: ' + p, 4000); }
+      try {
+        const p = await this.invoke('save_project', { name, data: json });
+        if (this.isAndroid && p.startsWith('/data/')) {
+          // prywatny folder aplikacji jest niewidoczny — zaproponuj zapis kopii w wybranym miejscu
+          const q = await this.saveAs(name + '.json', json).catch(() => null);
+          this.toast(q && q !== 'anulowano' ? 'Projekt zapisany w aplikacji i jako kopia w wybranym folderze' : 'Projekt zapisany w aplikacji', 4000);
+        } else this.toast('Projekt zapisany: ' + p, 4000);
+      }
       catch (e) { this.toast('Błąd zapisu: ' + e); }
     } else {
       await this.exportFile(name + '.json', json, 'application/json');

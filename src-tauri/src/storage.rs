@@ -18,8 +18,9 @@ fn candidates() -> Vec<PathBuf> {
     let mut v = Vec::new();
     #[cfg(target_os = "android")]
     {
-        // folder publiczny: widoczny w menedżerze plików telefonu (Android 11+)
+        // foldery publiczne, widoczne w menedżerze plików telefonu
         v.push(PathBuf::from("/storage/emulated/0/Documents"));
+        v.push(PathBuf::from("/storage/emulated/0/Download"));
     }
     #[cfg(not(target_os = "android"))]
     {
@@ -39,7 +40,7 @@ pub fn workspace_dir() -> Result<PathBuf, String> {
         let dir = base.join("PracaInzynierska");
         let ok = fs::create_dir_all(dir.join("projekty"))
             .and_then(|_| fs::create_dir_all(dir.join("eksport")))
-            .and_then(|_| fs::write(dir.join(".zapis-test"), b"ok"));
+            .and_then(|_| fs::write(dir.join("zapis-test.txt"), b"ok"));
         match ok {
             Ok(_) => return Ok(dir),
             Err(e) => last_err = format!("{}: {e}", dir.display()),
