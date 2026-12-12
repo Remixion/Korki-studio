@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Korki Studio — środowisko pracy inżynierskiej</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="topbar">
+  <div class="brand"><span class="logo"><i></i><i></i><i></i></span> Korki Studio</div>
+  <div class="proj">
+    <label><span class="lbl">Projekt </span><input id="projName" value="praca-inzynierska" spellcheck="false"></label>
+    <button id="btnSave" title="Zapisz projekt (Ctrl+S)">💾<span class="lbl"> Zapisz</span></button>
+    <button id="btnLoad" title="Wczytaj projekt">📂<span class="lbl"> Wczytaj</span></button>
+    <span id="saveStatus" class="muted"></span>
+  </div>
+  <div class="layout-btns">
+    <span class="muted">Układ:</span>
+    <button data-layout="balanced" title="Wszystkie panele">▥ Pełny</button>
+    <button data-layout="writing" title="Więcej miejsca na tekst">✎ Pisanie</button>
+    <button data-layout="analysis" title="Więcej miejsca na dane i symulację">📊 Analiza</button>
+  </div>
+  <div class="right">
+    <div id="pomodoro" title="Pomodoro: 25 min pracy / 5 min przerwy">
+      <span id="pomoLabel">🍅 25:00</span>
+      <button id="pomoStart">▶</button><button id="pomoReset">↺</button>
+    </div>
+    <span id="clock"></span>
+    <button id="btnTheme" title="Jasny/ciemny motyw">◐</button>
+  </div>
+</header>
+
+<main id="workspace">
+  <!-- KOLUMNA 1: DOKUMENT -->
+  <section class="col" id="colDoc" style="flex-basis:38%">
+    <div class="panel" id="panelDoc">
+      <div class="panel-head">
+        <span class="title">📄 Dokument</span>
+        <div class="toolbar" id="docToolbar">
+          <select id="docBlock" title="Styl akapitu">
+            <option value="p">Akapit</option>
+            <option value="h1">Rozdział (H1)</option>
+            <option value="h2">Podrozdział (H2)</option>
+            <option value="h3">Punkt (H3)</option>
+            <option value="blockquote">Cytat</option>
+            <option value="pre">Kod</option>
+          </select>
+          <button data-cmd="bold" title="Pogrubienie (Ctrl+B)"><b>B</b></button>
+          <button data-cmd="italic" title="Kursywa (Ctrl+I)"><i>I</i></button>
+          <button data-cmd="underline" title="Podkreślenie (Ctrl+U)"><u>U</u></button>
+          <button data-cmd="superscript" title="Indeks górny">x²</button>
+          <button data-cmd="subscript" title="Indeks dolny">x₂</button>
+          <span class="sep"></span>
+          <button data-cmd="insertUnorderedList" title="Lista punktowana">•≡</button>
+          <button data-cmd="insertOrderedList" title="Lista numerowana">1≡</button>
+          <button data-cmd="justifyLeft" title="Do lewej">⇤</button>
+          <button data-cmd="justifyCenter" title="Wyśrodkuj">↔</button>
+          <button data-cmd="justifyFull" title="Wyjustuj">☰</button>
+          <span class="sep"></span>
+          <button id="docTable" title="Wstaw tabelę z zaznaczenia arkusza">⊞ Tabela</button>
+          <button id="docImage" title="Wstaw obraz z pliku">🖼 Obraz</button>
+          <button id="docFigure" title="Wstaw wykres z arkusza jako rysunek">📈 Rysunek</button>
+          <button id="docEq" title="Wstaw wzór (numerowany)">∑ Wzór</button>
+          <button id="docToc" title="Wstaw / odśwież spis treści">☷ Spis</button>
+          <span class="sep"></span>
+          <button id="docExport" title="Eksport do Worda (.doc) i HTML">⤓ Word</button>
+          <button id="docPrint" title="Drukuj / zapisz jako PDF">🖨 PDF</button>
+          <input type="file" id="docImageFile" accept="image/*" hidden>
+        </div>
+        <button class="max" title="Maksymalizuj panel">⤢</button>
+      </div>
+      <div class="panel-body doc-wrap">
+        <article id="doc" contenteditable="true" spellcheck="true" lang="pl"></article>
+      </div>
+      <div class="panel-foot" id="docStats"></div>
+    </div>
+  </section>
+
+  <div class="gutter v" data-left="colDoc" data-right="colMid"></div>
+
+  <!-- KOLUMNA 2: ARKUSZ + WYKRES -->
+  <section class="col" id="colMid" style="flex-basis:32%">
+    <div class="panel" id="panelSheet" style="flex-basis:62%">
+      <div class="panel-head">
+        <span class="title">📊 Arkusz</span>
+        <div class="toolbar">
+          <span id="cellName" class="cellname">A1</span>
+          <input id="formulaBar" placeholder="Wartość lub formuła, np. =ŚREDNIA(B2:B20)  /  =AVERAGE(B2:B20)" spellcheck="false">
+          <button id="sheetCsvIn" title="Importuj CSV">⇪ CSV</button>
+          <button id="sheetCsvOut" title="Eksportuj CSV">⇩ CSV</button>
+          <button id="sheetAddCol" title="Dodaj kolumnę">+kol</button>
+          <button id="sheetAddRow" title="Dodaj 20 wierszy">+wiersze</button>
+          <input type="file" id="sheetCsvFile" accept=".csv,.tsv,.txt" hidden>
+        </div>
+        <button class="max" title="Maksymalizuj panel">⤢</button>
+      </div>
+      <div class="panel-body sheet-wrap" id="sheetWrap" tabindex="0">
+        <table id="sheet"></table>
+      </div>
+      <div class="panel-foot sheet-tabs" id="sheetTabs"></div>
+    </div>
+    <div class="gutter h" data-top="panelSheet" data-bottom="panelChart"></div>
+    <div class="panel" id="panelChart" style="flex-basis:38%">
+      <div class="panel-head">
+        <span class="title">📈 Wykres</span>
+        <div class="toolbar">
+          <select id="chartType"><option value="line">Liniowy</option><option value="scatter">Punktowy</option><option value="bar">Słupkowy</option></select>
+          <input id="chartRange" placeholder="Zakres, np. A1:C30" style="width:110px" spellcheck="false">
+          <button id="chartFromSel" title="Użyj zaznaczenia arkusza">⇠ zaznaczenie</button>
+          <input id="chartTitle" placeholder="Tytuł wykresu" style="width:150px">
+          <button id="chartPng" title="Zapisz PNG">⤓ PNG</button>
+        </div>
+        <button class="max" title="Maksymalizuj panel">⤢</button>
+      </div>
+      <div class="panel-body"><canvas id="chart"></canvas></div>
+    </div>
+  </section>
+
+  <div class="gutter v" data-left="colMid" data-right="colRight"></div>
+
+  <!-- KOLUMNA 3: MAPA / SYMULACJA / NARZĘDZIA -->
+  <section class="col" id="colRight" style="flex-basis:30%">
+    <div class="panel" id="panelTop" style="flex-basis:58%">
+      <div class="panel-head">
+        <div class="tabs" data-group="top">
+          <button class="tab active" data-tab="tabSim">🚦 Symulacja</button>
+          <button class="tab" data-tab="tabMap">🗺 Mapa</button>
+        </div>
+        <button class="max" title="Maksymalizuj panel">⤢</button>
+      </div>
+      <div class="panel-body tabpane active" id="tabSim">
+        <div class="sim-grid">
+          <div class="sim-view">
+            <canvas id="simCanvas"></canvas>
+            <canvas id="simSpark"></canvas>
+          </div>
+          <div class="sim-ctrl">
+            <div class="row">
+              <select id="simScenario">
+                <option value="ring">Pierścień (korek „znikąd”)</option>
+                <option value="signal">Sygnalizacja świetlna</option>
+              </select>
+            </div>
+            <div class="row btns">
+              <button id="simPlay">▶ Start</button>
+              <button id="simReset">↺ Reset</button>
+              <label>Tempo <select id="simSpeed"><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option><option value="30">30×</option></select></label>
+            </div>
+            <div id="simParams" class="params"></div>
+            <div class="stats" id="simStats"></div>
+            <div class="row btns">
+              <button id="simToSheet" title="Zapisz przebieg czasowy do nowego arkusza">→ arkusz</button>
+              <button id="simFd" title="Wykres podstawowy q(k) z serii symulacji">q(k) diagram</button>
+              <button id="simFigure" title="Wstaw obraz symulacji do dokumentu">→ dokument</button>
+            </div>
+            <div class="muted small" id="simNote"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body tabpane" id="tabMap">
+        <div class="map-tools">
+          <input id="mapSearch" placeholder="Szukaj miejsca (np. Rondo Dmowskiego, Warszawa)">
+          <button id="mapGo">🔍</button>
+          <button id="mapMarkMode" title="Kliknij na mapie, aby dodać punkt pomiarowy">📍 Punkt</button>
+          <button id="mapMeasure" title="Mierz odległość: klikaj kolejne punkty, Esc kończy">📏 Mierz</button>
+          <button id="mapToSheet" title="Punkty do arkusza">→ arkusz</button>
+          <button id="mapTraffic" title="Otwórz bieżące natężenie ruchu w Google Maps">🚗 Ruch na żywo</button>
+          <span id="mapInfo" class="muted small"></span>
+        </div>
+        <div id="map"></div>
+      </div>
+    </div>
+    <div class="gutter h" data-top="panelTop" data-bottom="panelTools"></div>
+    <div class="panel" id="panelTools" style="flex-basis:42%">
+      <div class="panel-head">
+        <div class="tabs" data-group="tools">
+          <button class="tab active" data-tab="tabCalc">🧮 Kalkulatory</button>
+          <button class="tab" data-tab="tabNotes">✅ Zadania</button>
+          <button class="tab" data-tab="tabBib">📚 Bibliografia</button>
+          <button class="tab" data-tab="tabLinks">🔗 SUMO i źródła</button>
+        </div>
+        <button class="max" title="Maksymalizuj panel">⤢</button>
+      </div>
+      <div class="panel-body tabpane active scroll" id="tabCalc"></div>
+      <div class="panel-body tabpane scroll" id="tabNotes"></div>
+      <div class="panel-body tabpane scroll" id="tabBib"></div>
+      <div class="panel-body tabpane scroll" id="tabLinks"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ODTWARZACZ MUZYKI -->
+<div id="player" class="collapsed">
+  <div class="pl-head" id="plHead">
+    <span class="pl-icon">♫</span>
+    <span id="plNow" class="pl-now">Brak utworu</span>
+    <button id="plPrev" title="Poprzedni">⏮</button>
+    <button id="plPlay" title="Odtwórz/pauza">▶</button>
+    <button id="plNext" title="Następny">⏭</button>
+    <button id="plToggle" title="Rozwiń">▴</button>
+  </div>
+  <div class="pl-body">
+    <input type="range" id="plSeek" min="0" max="1000" value="0">
+    <div class="pl-row">
+      <span id="plTime" class="muted small">0:00 / 0:00</span>
+      <label class="small">🔊 <input type="range" id="plVol" min="0" max="1" step="0.01" value="0.6"></label>
+      <button id="plShuffle" title="Losowo">🔀</button>
+      <button id="plRepeat" title="Powtarzaj listę">🔁</button>
+    </div>
+    <div class="pl-row">
+      <button id="plAdd">+ Pliki muzyczne</button>
+      <input id="plUrl" placeholder="lub URL radia / strumienia" spellcheck="false">
+      <button id="plAddUrl">+</button>
+      <input type="file" id="plFiles" accept="audio/*" multiple hidden>
+    </div>
+    <ol id="plList"></ol>
+  </div>
+  <audio id="plAudio" preload="metadata"></audio>
+</div>
+
+<nav id="mobileNav">
+  <button data-m="panelDoc">📄<span>Dokument</span></button>
+  <button data-m="panelSheet">📊<span>Arkusz</span></button>
+  <button data-m="panelChart">📈<span>Wykres</span></button>
+  <button data-m="panelTop" data-t="tabSim">🚦<span>Symulacja</span></button>
+  <button data-m="panelTop" data-t="tabMap">🗺<span>Mapa</span></button>
+  <button data-m="panelTools">🧮<span>Narzędzia</span></button>
+</nav>
+
+<div id="toast"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/core.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/sheet.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/map.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/player.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
