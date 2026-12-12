@@ -1,0 +1,34 @@
+name: Wygeneruj klucz podpisu APK (jednorazowo)
+
+# Uruchamiane ręcznie: Actions → „Wygeneruj klucz podpisu APK” → Run workflow.
+# Tworzy artefakt z trzema plikami .txt, których zawartość wklejasz jako sekrety
+# repozytorium (Settings → Secrets and variables → Actions). Artefakt usuwa się po 1 dniu.
+on:
+  workflow_dispatch:
+
+jobs:
+  klucz:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generowanie klucza
+        run: |
+          mkdir klucz && cd klucz
+          PW=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-28)
+          keytool -genkeypair -keystore korki.jks -alias korki -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PW" -keypass "$PW" -dname "CN=Korki Studio, C=PL"
+          base64 -w0 korki.jks > ANDROID_KEYSTORE_B64.txt
+          printf '%s' "$PW" > ANDROID_KEYSTORE_PASSWORD.txt
+          printf 'korki' > ANDROID_KEY_ALIAS.txt
+          cat > INSTRUKCJA.txt <<'TXT'
+          W repozytorium: Settings -> Secrets and variables -> Actions -> New repository secret.
+          Dodaj 3 sekrety; nazwa = nazwa pliku bez .txt, wartość = cała zawartość pliku:
+            ANDROID_KEYSTORE_B64
+            ANDROID_KEYSTORE_PASSWORD
+            ANDROID_KEY_ALIAS
+          Plik korki.jks zachowaj jako kopię zapasową klucza (bez niego nie podpiszesz aktualizacji).
+          TXT
+      - uses: actions/upload-artifact@v4
+        with:
+          name: klucz-apk
+          path: klucz/
+          retention-days: 1
