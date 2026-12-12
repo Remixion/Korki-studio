@@ -39,6 +39,18 @@ const App = {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   },
 
+  /** Zapis pliku binarnego (np. PDF). */
+  async exportBinary(filename, bytes, mime) {
+    if (this.isTauri) {
+      let b64 = ''; const CH = 0x8000;
+      for (let i = 0; i < bytes.length; i += CH) b64 += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+      try { const p = await this.invoke('export_file_b64', { filename, b64: btoa(b64) }); this.toast('Zapisano: ' + p, 5000); return p; }
+      catch (e) { this.toast('Błąd zapisu: ' + e); return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type: mime })); a.download = filename; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  },
+
   serialize() {
     const data = { version: 1, savedAt: new Date().toISOString(), layout: Layout.serialize() };
     for (const [k, m] of Object.entries(this.modules)) data[k] = m.serialize();
@@ -146,7 +158,7 @@ const Mobile = {
   init() {
     $$('#mobileNav button').forEach(b => b.addEventListener('click', () => this.show(b.dataset.m, b.dataset.t)));
     const check = () => {
-      const m = Math.min(innerWidth, screen.width || innerWidth) < 900;
+      const m = innerWidth < 900;
       if (m === this.active) return;
       this.active = m; document.body.classList.toggle('mobile', m);
       $$('.panel.maximized').forEach(p => p.classList.remove('maximized'));

@@ -103,6 +103,16 @@ pub fn export_file(filename: &str, contents: &str) -> Result<String, String> {
     Ok(file.display().to_string())
 }
 
+pub fn export_file_b64(filename: &str, b64: &str) -> Result<String, String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(b64)
+        .map_err(|e| format!("Błędne dane: {e}"))?;
+    let file = workspace_dir()?.join("eksport").join(safe_name(filename)?);
+    fs::write(&file, bytes).map_err(|e| e.to_string())?;
+    Ok(file.display().to_string())
+}
+
 pub fn sumo_version() -> Option<String> {
     let out = Command::new("sumo").arg("--version").output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);

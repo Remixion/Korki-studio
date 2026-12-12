@@ -2,7 +2,7 @@
 'use strict';
 window.addEventListener('DOMContentLoaded', async () => {
   Layout.init(); Widgets.init(); Mobile.init();
-  Editor.init(); Sheet.init(); Chart.init(); MapView.init(); Tools.init(); Player.init(); Sim.init();
+  Editor.init(); Sheet.init(); Chart.init(); MapView.init(); Tools.init(); Player.init(); Sim.init(); Slides.init();
   // przywróć ostatni stan (autozapis)
   try { const s = localStorage.getItem('korki-autosave'); if (s) App.load(JSON.parse(s)); } catch (e) { console.error(e); }
   $('#btnSave').onclick = () => App.saveProject();

@@ -16,6 +16,7 @@ do pisania pracy o kongestii ruchu drogowego.
 | 🌊 **CTM** (rdzeń w Rust) | model transmisji komórkowej Daganzo: popyt ze szczytem, incydent/zwężenie, mapa gęstości w przestrzeni i czasie z falami uderzeniowymi, strata czasu [poj·h], długość zatoru, prędkości fal policzone analitycznie |
 | ✅ **Zadania**, 📚 **Bibliografia** | lista zadań z terminami i notatki; bibliografia (uproszczony PN-ISO 690) z przyciskiem „cytuj” i wstawianiem listy do pracy |
 | 🔗 **SUMO** | wykrywanie instalacji Eclipse SUMO i uruchamianie `sumo` / `sumo-gui` z pliku `.sumocfg`; linki do narzędzi i danych (GDDKiA GPR, OSM, Overpass…) |
+| 📸 **Slajdy → PDF** | zdjęcia slajdów z wykładu (galeria lub aparat): automatyczne wykrycie krawędzi, ręczna korekta narożników (lupa), prostowanie perspektywy, kadr 16:9 / 4:3 / A4, wyrównanie oświetlenia i biel tła, kolejność/obrót/usuwanie, zapis do PDF albo wstawienie do pracy jako rysunki; zdjęcia pamiętane między uruchomieniami, wszystko liczone lokalnie |
 | ♫ **Odtwarzacz** | mały widżet w rogu (przeciągany, zwijany): pliki lokalne lub radio internetowe; Ctrl+Alt+Spacja = pauza |
 | 🍅 **Pomodoro**, zegar, motyw jasny/ciemny, presety układu (Pełny / Pisanie / Analiza), przeciągane granice paneli, maksymalizacja panelu (Esc wraca) |
 

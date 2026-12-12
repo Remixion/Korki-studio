@@ -74,6 +74,11 @@ fn export_file(filename: String, contents: String) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn export_file_b64(filename: String, b64: String) -> Result<String, String> {
+    storage::export_file_b64(&filename, &b64)
+}
+
+#[tauri::command]
 fn sumo_version() -> Option<String> {
     storage::sumo_version()
 }
@@ -102,6 +107,7 @@ pub fn run() {
             load_project,
             list_projects,
             export_file,
+            export_file_b64,
             sumo_version,
             run_sumo
         ])
