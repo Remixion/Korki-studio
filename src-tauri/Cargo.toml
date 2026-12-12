@@ -1,6 +1,6 @@
 [package]
 name = "korki-studio"
-version = "0.2.0"
+version = "0.3.0"
 description = "Środowisko pisania pracy inżynierskiej o kongestii ruchu drogowego"
 edition = "2021"
 
